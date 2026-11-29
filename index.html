@@ -3,39 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Smart Campus Assistant</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f0f4ff;
       color: #172554;
     }
+
     header {
       background: #1e3a8a;
       color: white;
-      padding: 24px;
+      padding: 28px 20px;
       text-align: center;
     }
-    header p { margin-bottom: 0; }
+
+    header h1 {
+      margin-top: 0;
+    }
+
+    header p {
+      margin-bottom: 0;
+    }
+
     main {
       max-width: 900px;
       margin: 30px auto;
       padding: 20px;
     }
-    .welcome, .card {
+
+    .welcome,
+    .card {
       background: white;
       padding: 22px;
       border-radius: 14px;
       margin-bottom: 20px;
       box-shadow: 0 4px 14px #0000000d;
     }
+
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(220px, 1fr)
+      );
       gap: 18px;
     }
+
+    .card h3 {
+      margin-top: 0;
+    }
+
     button {
       background: #2563eb;
       color: white;
@@ -44,94 +69,344 @@
       padding: 12px 18px;
       cursor: pointer;
       font-size: 15px;
+      transition: background 0.2s;
     }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 3px;
+    }
+
     input {
       padding: 12px;
       width: 100%;
       margin: 10px 0;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
+      font-size: 15px;
     }
-    #answer { margin-top: 15px; line-height: 1.6; }
+
+    #answer {
+      margin-top: 15px;
+      line-height: 1.6;
+    }
+
+    /* Information panel */
+
+    #infoPanel {
+      border-left: 5px solid #2563eb;
+      scroll-margin-top: 20px;
+    }
+
+    #infoPanel[hidden] {
+      display: none;
+    }
+
+    #infoText {
+      line-height: 1.7;
+    }
+
     footer {
       text-align: center;
       padding: 20px;
       color: #64748b;
     }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 14px;
+      }
+
+      header {
+        padding: 22px 14px;
+      }
+    }
   </style>
 </head>
+
 <body>
+
+  <!-- Header -->
+
   <header>
     <h1>Smart Campus Assistant</h1>
     <p>Your campus information, all in one place</p>
   </header>
 
   <main>
+
+    <!-- Welcome Section -->
+
     <section class="welcome">
       <h2>Welcome, Student!</h2>
-      <p>Find campus information, academic resources, and student services.</p>
+
+      <p>
+        Find campus information, academic resources,
+        and student services.
+      </p>
     </section>
 
+    <!-- Feature Cards -->
+
     <section class="cards">
+
       <div class="card">
         <h3>📚 Academic Resources</h3>
-        <p>Access your learning resources and study information.</p>
-        <button onclick="showInfo('academic')">Explore</button>
+
+        <p>
+          Access your learning resources and study information.
+        </p>
+
+        <button type="button"
+          onclick="showInfo('academic')">
+          Explore
+        </button>
       </div>
 
       <div class="card">
         <h3>🗓️ Timetable</h3>
-        <p>Keep track of your classes and daily schedule.</p>
-        <button onclick="showInfo('timetable')">View</button>
+
+        <p>
+          Keep track of your classes and daily schedule.
+        </p>
+
+        <button type="button"
+          onclick="showInfo('timetable')">
+          View
+        </button>
       </div>
 
       <div class="card">
         <h3>🏫 Campus Services</h3>
-        <p>Find information about facilities and student services.</p>
-        <button onclick="showInfo('services')">Explore</button>
+
+        <p>
+          Find information about facilities and student services.
+        </p>
+
+        <button type="button"
+          onclick="showInfo('services')">
+          Explore
+        </button>
       </div>
+
     </section>
 
-    <section class="card">
-      <h2>Campus Help Assistant</h2>
-      <p>Ask a question about your campus.</p>
-      <input id="question" type="text"
-        placeholder="Example: Where can I find my timetable?">
-      <button onclick="askAssistant()">Ask</button>
-      <p id="answer"></p>
+    <!-- Information Panel -->
+
+    <section class="card"
+      id="infoPanel"
+      hidden
+      aria-live="polite">
+
+      <h2 id="infoTitle"></h2>
+
+      <p id="infoText"></p>
+
+      <button type="button" onclick="closeInfo()">
+        Close
+      </button>
+
     </section>
+
+    <!-- Campus Help Assistant -->
+
+    <section class="card">
+
+      <h2>Campus Help Assistant</h2>
+
+      <p>Ask a question about your campus.</p>
+
+      <input
+        id="question"
+        type="text"
+        placeholder="Example: Where can I find my timetable?"
+        aria-label="Ask a campus question"
+      >
+
+      <button type="button" onclick="askAssistant()">
+        Ask
+      </button>
+
+      <p id="answer" aria-live="polite"></p>
+
+    </section>
+
   </main>
+
+  <!-- Footer -->
 
   <footer>
     Smart Campus Assistant | Student Support Portal
   </footer>
 
   <script>
+
+    // Information for feature buttons
+
     function showInfo(topic) {
-      const messages = {
-        academic: "Please check your college's official academic portal for learning resources.",
-        timetable: "Please check your college's official timetable or student portal for class timings.",
-        services: "Please contact your college office for verified campus facility information."
+
+      const content = {
+
+        academic: {
+          title: "📚 Academic Resources",
+          text: "Welcome to Academic Resources! Here you can find information about study materials, class notes, assignments, syllabus, examination preparation and learning resources. Please check your college's official academic portal for verified study materials."
+        },
+
+        timetable: {
+          title: "🗓️ Student Timetable",
+          text: "Welcome to the Student Timetable section! Students can check their daily class schedules, subjects, lecture timings and academic activities. Please refer to your college's official timetable for accurate class timings."
+        },
+
+        services: {
+          title: "🏫 Campus Services",
+          text: "Welcome to Campus Services! Find information about your college library, laboratories, student support, administrative office and other campus facilities. Contact your college office for verified information."
+        }
+
       };
-      document.getElementById("answer").textContent = messages[topic];
+
+      const selected = content[topic];
+
+      if (!selected) {
+        return;
+      }
+
+      const panel = document.getElementById("infoPanel");
+
+      document.getElementById("infoTitle").textContent =
+        selected.title;
+
+      document.getElementById("infoText").textContent =
+        selected.text;
+
+      panel.hidden = false;
+
+      panel.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+
     }
+
+
+    // Close information panel
+
+    function closeInfo() {
+
+      document.getElementById("infoPanel").hidden = true;
+
+    }
+
+
+    // Campus Help Assistant
 
     function askAssistant() {
-      const question = document.getElementById("question").value.toLowerCase();
+
+      const question = document
+        .getElementById("question")
+        .value
+        .trim()
+        .toLowerCase();
+
       const answer = document.getElementById("answer");
 
-      if (question.includes("timetable") || question.includes("class")) {
-        answer.textContent = "For accurate class timings, please check your college's official timetable.";
-      } else if (question.includes("library")) {
-        answer.textContent = "Please check your college's official campus directory for library details.";
-      } else if (question.includes("office") || question.includes("contact")) {
-        answer.textContent = "Please refer to your college's official website for office contact details.";
-      } else if (question.trim() === "") {
-        answer.textContent = "Please enter a question first.";
-      } else {
-        answer.textContent = "I don't have that campus information yet. Please check your college's official website or contact the campus office.";
+      if (question === "") {
+
+        answer.textContent =
+          "Please enter a question first.";
+
       }
+
+      else if (
+        question.includes("timetable") ||
+        question.includes("class") ||
+        question.includes("schedule")
+      ) {
+
+        answer.textContent =
+          "You can find your class schedule in the Timetable section. Please check your college's official timetable for accurate timings.";
+
+      }
+
+      else if (
+        question.includes("library") ||
+        question.includes("book")
+      ) {
+
+        answer.textContent =
+          "You can find library information through your college's campus directory or administration office.";
+
+      }
+
+      else if (
+        question.includes("office") ||
+        question.includes("contact")
+      ) {
+
+        answer.textContent =
+          "Please visit your college's official website for office contact details.";
+
+      }
+
+      else if (
+        question.includes("academic") ||
+        question.includes("study") ||
+        question.includes("notes") ||
+        question.includes("assignment") ||
+        question.includes("syllabus")
+      ) {
+
+        answer.textContent =
+          "You can find study materials, notes, assignments and syllabus information in the Academic Resources section.";
+
+      }
+
+      else if (
+        question.includes("service") ||
+        question.includes("campus") ||
+        question.includes("facility")
+      ) {
+
+        answer.textContent =
+          "Please visit the Campus Services section for information about college facilities and student support.";
+
+      }
+
+      else if (
+        question.includes("hello") ||
+        question.includes("hi")
+      ) {
+
+        answer.textContent =
+          "Hello, Student! Welcome to Smart Campus Assistant. How can I help you today?";
+
+      }
+
+      else {
+
+        answer.textContent =
+          "I don't have that campus information yet. Please check your college's official website or contact the campus office.";
+
+      }
+
     }
+
+    // Allow Enter key to ask a question
+
+    document.getElementById("question")
+      .addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+          askAssistant();
+        }
+
+      });
+
   </script>
+
 </body>
 </html>
